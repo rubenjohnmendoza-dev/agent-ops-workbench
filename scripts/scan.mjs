@@ -11,7 +11,8 @@ const PATTERNS = [
   ["email address", /\b[\w.+-]+@(?!users\.noreply\.github\.com|anthropic\.com)[\w-]+\.(?:com|net|org|io|dev)\b/],
 ];
 // Values that exist only on this computer. They are compared, never printed.
-const secrets = [["Windows user name", userInfo().username]];
+// GitHub's own user is called "runner", which is also a word in this code.
+const secrets = process.env.CI ? [] : [["user name", userInfo().username]];
 for (const [name, file] of [["live access code", path.join(homedir(), ".agent-ops-workbench", "demo-access-code.txt")], ["Gatekeeper access code", path.join(homedir(), ".gatekeeper", "demo-access-code.txt")]]) if (existsSync(file)) secrets.push([name, readFileSync(file, "utf8").trim()]);
 if (existsSync(".dev.vars")) secrets.push(["local access code", /"([^"]+)"/.exec(readFileSync(".dev.vars", "utf8"))[1]]);
 if (process.env.DEEPSEEK_API_KEY) secrets.push(["DeepSeek key", process.env.DEEPSEEK_API_KEY]);
