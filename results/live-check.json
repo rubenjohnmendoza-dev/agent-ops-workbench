@@ -1,6 +1,6 @@
 {
   "address": "https://agent-ops-workbench.rubenmendoza.workers.dev",
-  "at": "2026-12-30T13:42:45.120Z",
+  "at": "2026-12-30T13:54:04.483Z",
   "results": [
     {
       "check": "Signed out, every API route answers 401",
@@ -75,7 +75,7 @@
     {
       "check": "The audit chain verifies",
       "passed": true,
-      "detail": "38 events"
+      "detail": "57 events"
     },
     {
       "check": "Access code guesses are limited",
@@ -85,7 +85,7 @@
     {
       "check": "Other requests are limited",
       "passed": true,
-      "detail": "first 429 at request 225 of 480, limit 240 and approximate"
+      "detail": "first 429 at request 231 of 480, limit 240 and approximate"
     }
   ]
 }
