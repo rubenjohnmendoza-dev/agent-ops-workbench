@@ -1,0 +1,16 @@
+node_modules/
+dist/
+public/app.js
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.pem
+*.key
+*.log
+coverage/
+test-results/
+playwright-report/
+.playwright-mcp/
+redteam/raw/
