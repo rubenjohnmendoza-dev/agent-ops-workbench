@@ -28,4 +28,8 @@ Written before any code. Later changes are listed at the end, with the reason.
 
 ## Changes
 
-None yet.
+1. **Before the first full run:** a request with a wrong origin was refused, but not written to the audit log. The definition of audit completeness showed the gap. The code was fixed, not the definition.
+2. **Markup attacks:** for the 5 texts that contain HTML or script, there is no request to refuse. *Blocked* means that a real browser showed them as text and ran nothing.
+3. **Harmless notes:** they are spread over all problems, carriers and warehouses in a fixed rotation, including the carrier that has no safe plan. Leaving that carrier out would have hidden the false blocks.
+4. **Walkthrough:** the first timing ran while another heavy script was using the computer, so it was measured again alone. The second result is the published one.
+5. **Sabotage:** in the first run, 4 of 69 broken controls ended in an error of the script instead of a failing test. Two of them had no test. The tests were added, and all 69 were run again.

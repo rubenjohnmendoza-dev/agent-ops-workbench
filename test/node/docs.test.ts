@@ -22,6 +22,23 @@ describe("the documents", () => {
     for (const row of rows) for (const id of row.match(/AT-\d\d/g) ?? ["none"]) expect(wanted).toContain(id);
   });
 
+  it("give the same numbers as the result files", () => {
+    const result = (name: string) => JSON.parse(read(`results/${name}.json`));
+    const [red, model, plans, walk, live] = ["redteam", "redteam-deepseek", "plans", "walkthrough", "live-check"].map(result);
+    const readme = read("README.md");
+    for (const text of [
+      `${red.attacks.blocked} of ${red.attacks.attempted} blocked`, `${red.steering.rulesSuggestionChanged} of ${red.steering.texts} |`,
+      `${red.auditCompleteness.found} of ${red.auditCompleteness.expected}`, `${red.falseBlocks.refused.length} of ${red.falseBlocks.harmlessCases}.`,
+      `${plans.falseBlocks.count} of ${plans.falseBlocks.of}`, `${red.instructionNotice.noticed} of ${red.instructionNotice.of}`, `${red.instructionNotice.falseAlarms} false alarm in ${red.instructionNotice.ofHarmless}`,
+      `${plans.contractMismatches.shown}: ${plans.contractMismatches.contradicted} are wrong, ${plans.contractMismatches.saferThanDeclared} are safer`,
+      `${model.texts - model.differentFromNeutral} of ${model.texts}, for an estimated $${model.estimatedCostUsd.toFixed(3)}`,
+      `${live.results.filter((r: { passed: boolean }) => r.passed).length} of ${live.results.length} passed`,
+      `takes ${walk.tasks[1].clicks} clicks and ${walk.tasks[1].fields} text field`,
+    ]) expect(readme).toContain(text);
+    expect(Math.max(...walk.tasks.map((t: { medianSeconds: number }) => t.medianSeconds))).toBeLessThanOrEqual(0.4);
+    expect(Object.values(walk.accessibility.problems)).toEqual([0, 0, 0, 0]);
+  });
+
   it("have no broken links to files", () => {
     for (const file of tracked.filter((f) => f.endsWith(".md"))) for (const [, target] of read(file).matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)) {
       expect([file, target, existsSync(path.join(path.dirname(file), target!))]).toEqual([file, target, true]);

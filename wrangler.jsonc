@@ -13,5 +13,20 @@
   "durable_objects": { "bindings": [{ "name": "CODE_ATTEMPTS", "class_name": "AttemptCounter" }] },
   "exports": { "AttemptCounter": { "type": "durable-object", "storage": "sqlite" } },
   // Requests per minute for one address, in each Cloudflare location. Approximate.
-  "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "730201", "simple": { "limit": 240, "period": 60 } }]
+  "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "730201", "simple": { "limit": 240, "period": 60 } }],
+  "env": {
+    "production": {
+      "name": "agent-ops-workbench",
+      // The public address. Set to false and deploy to take it offline.
+      "workers_dev": true,
+      "preview_urls": false,
+      // Deploying fails without it. Set it with: npm run access-code:production
+      "secrets": { "required": ["DEMO_ACCESS_CODE"] },
+      "d1_databases": [{ "binding": "DB", "database_name": "agent-ops-workbench", "database_id": "4f95b3e6-8f9e-46ec-b058-ef7abb0b2730", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "AUDIT_ANCHORS", "id": "d9ee6469ed894210bae92a0025b62145" }],
+      "durable_objects": { "bindings": [{ "name": "CODE_ATTEMPTS", "class_name": "AttemptCounter" }] },
+      "exports": { "AttemptCounter": { "type": "durable-object", "storage": "sqlite" } },
+      "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "730201", "simple": { "limit": 240, "period": 60 } }]
+    }
+  }
 }

@@ -1,0 +1,91 @@
+{
+  "address": "https://agent-ops-workbench.rubenmendoza.workers.dev",
+  "at": "2026-12-30T13:42:45.120Z",
+  "results": [
+    {
+      "check": "Signed out, every API route answers 401",
+      "passed": true,
+      "detail": "15 of 15"
+    },
+    {
+      "check": "The page has a strict security policy",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Another website's request is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Signed in as operator and approver",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "The 12 invented cases are there",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Case logged, opened and proposed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "An operator can't approve",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "A decision without a token is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "It can't run before the approval",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Approved with the one-time token",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "The same token is refused the second time",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "The simulated run finishes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "A second run is refused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Every step is in the audit log",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "The audit chain verifies",
+      "passed": true,
+      "detail": "38 events"
+    },
+    {
+      "check": "Access code guesses are limited",
+      "passed": true,
+      "detail": "first 429 at attempt 11, one address: yes"
+    },
+    {
+      "check": "Other requests are limited",
+      "passed": true,
+      "detail": "first 429 at request 225 of 480, limit 240 and approximate"
+    }
+  ]
+}

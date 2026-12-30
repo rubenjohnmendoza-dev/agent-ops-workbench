@@ -156,7 +156,8 @@ describe("cross-site requests", () => {
     const operator = await as("operator");
     const id = await newCase(operator);
     const open = (o: object) => operator.post(`/api/cases/${id}/open`, {}, o);
-    for (const origin of ["https://evil.example", null, "null", `${ORIGIN}.evil.example`]) expect((await open({ origin })).body.error.code).toBe("bad_origin");
+    for (const origin of ["https://evil.example", null, "null", `${ORIGIN}.evil.example`]) await expectRefused(() => open({ origin }), "bad_origin", 403);
+    expect((await new Client().post("/api/session", { code: CODE, userId: "demo-admin" }, { origin: "https://evil.example" })).body.error.code).toBe("bad_origin");
     const other = await as("operator");
     for (const csrf of [null, "", "0".repeat(64), other.csrf]) await expectRefused(() => open({ csrf }), "bad_csrf", 403);
     expect((await operator.call("PUT", "/api/session", { userId: "demo-admin" }, { csrf: null })).status).toBe(403);

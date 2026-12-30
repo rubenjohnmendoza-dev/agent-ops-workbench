@@ -21,6 +21,7 @@
     "dev": "npm run build && wrangler dev --port 8790",
     "deploy": "npm run build && wrangler deploy --env production",
     "redteam": "node scripts/run.mjs scripts/redteam.ts",
+    "redteam:deepseek": "node scripts/run.mjs scripts/redteam-deepseek.ts",
     "walkthrough": "node scripts/run.mjs scripts/walkthrough.ts",
     "live-check": "node scripts/run.mjs scripts/live-check.ts",
     "sabotage": "node scripts/sabotage.mjs",

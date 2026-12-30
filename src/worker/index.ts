@@ -73,16 +73,17 @@ async function route(request: Request, url: URL, env: Env): Promise<Response> {
   const gate = new AccessGate(env.DEMO_ACCESS_CODE);
   const sessions = new Sessions(env.DB, gate);
   const changing = request.method !== "GET";
-  if (changing && request.headers.get("Origin") !== url.origin) return refuse("bad_origin");
-  if (request.method === "POST" && url.pathname === "/api/session") return signIn(request, env, gate, sessions);
+  const sameOrigin = !changing || request.headers.get("Origin") === url.origin;
+  if (sameOrigin && request.method === "POST" && url.pathname === "/api/session") return signIn(request, env, gate, sessions);
 
   const session = await sessions.read(request);
-  if (!session) return refuse("unauthenticated");
+  if (!session) return refuse(sameOrigin ? "unauthenticated" : "bad_origin");
   const ctx: Context = { caller: session.person, db: new Db(env.DB, env.AUDIT_ANCHORS, session.person.tenantId), now: () => new Date() };
-  if (changing && !(await isCsrfToken(session, request.headers.get("X-CSRF-Token")))) {
+  const forged = !sameOrigin ? "bad_origin" : changing && !(await isCsrfToken(session, request.headers.get("X-CSRF-Token"))) ? "bad_csrf" : null;
+  if (forged) {
     // Every role has this operation, so the refusal that is recorded is always this one.
-    await run(ctx, "list_cases", {}, async () => deny("bad_csrf", { target_type: "session", target_id: ctx.caller.userId }));
-    return refuse("bad_csrf");
+    await run(ctx, "list_cases", {}, async () => deny(forged, { target_type: "session", target_id: ctx.caller.userId }));
+    return refuse(forged);
   }
   if (url.pathname === "/api/session") return changeSession(request, ctx, session, sessions, env);
 

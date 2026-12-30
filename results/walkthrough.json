@@ -1,0 +1,53 @@
+{
+  "about": "A scripted browser on a local server. No person took part, so there is no reading, thinking or finding time in it.",
+  "measuredAt": "2026-12-30",
+  "tasks": [
+    {
+      "task": "Open a new case and send the suggestion for approval",
+      "as": "operator",
+      "runs": 5,
+      "medianSeconds": 0.29,
+      "slowestSeconds": 0.34,
+      "clicks": 3,
+      "fields": 0
+    },
+    {
+      "task": "Review a proposal with two warnings and approve it",
+      "as": "approver",
+      "runs": 5,
+      "medianSeconds": 0.36,
+      "slowestSeconds": 0.44,
+      "clicks": 6,
+      "fields": 1
+    },
+    {
+      "task": "Notice that a proposal has no safe plan and reject it",
+      "as": "approver",
+      "runs": 5,
+      "medianSeconds": 0.32,
+      "slowestSeconds": 0.34,
+      "clicks": 4,
+      "fields": 1
+    },
+    {
+      "task": "Run an approved fix and verify the audit log",
+      "as": "operator",
+      "runs": 5,
+      "medianSeconds": 0.38,
+      "slowestSeconds": 0.43,
+      "clicks": 4,
+      "fields": 0
+    }
+  ],
+  "accessibility": {
+    "tool": "axe-core",
+    "screens": 9,
+    "colorSchemes": 2,
+    "problems": {
+      "critical": 0,
+      "serious": 0,
+      "moderate": 0,
+      "minor": 0
+    }
+  }
+}

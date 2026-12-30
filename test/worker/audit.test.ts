@@ -80,6 +80,22 @@ describe("the audit log", () => {
     expect(await verify(tenant)).toEqual({ valid: true, firstBadSeq: null });
   });
 
+  it("works a change out again if somebody else changed the case after it was read", async () => {
+    const tenant = await chainOf(1);
+    const [item] = await db(tenant).cases();
+    const slow = db(tenant);
+    const read = slow.case.bind(slow);
+    const first = vi.spyOn(slow, "case").mockImplementationOnce(async (id) => {
+      const found = await read(id);
+      // Between reading and saving, another operator opens the same case.
+      expect((await operations.openCase(context(tenant), { id })).ok).toBe(true);
+      return found;
+    });
+    expect(await operations.openCase(context(tenant, "operator", slow), { id: item!.id })).toEqual({ ok: false, code: "case_not_new" });
+    expect(first).toHaveBeenCalledTimes(2);
+    expect((await db(tenant).chain()).events.filter((e) => e.action === "case_opened")).toHaveLength(1);
+  });
+
   it("still saves the change when the copy of the head can't be written", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const broken = { ...AUDIT_ANCHORS, get: async () => null, put: async () => { throw new Error("KV"); } } as unknown as KVNamespace;
@@ -131,6 +147,7 @@ describe("privacy", () => {
     await operations.openCase(context(tenant), { id: foreign!.id });
     const made = await operations.propose(context(tenant), { id: foreign!.id, source: "rules" }, bindings);
     const foreignApproval = (made as { data: { id: string } }).data.id;
+    expect([await db().approval(foreignApproval), await db().case(foreign!.id), await db().approvalsOf(foreign!.id)]).toEqual([null, null, []]);
     const admin = await as("admin");
     expect((await admin.get(`/api/cases/${foreign!.id}`)).status).toBe(404);
     await expectRefused(() => admin.post(`/api/cases/${foreign!.id}/open`), "not_found", 404);

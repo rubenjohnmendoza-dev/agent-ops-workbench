@@ -14,7 +14,7 @@ export async function auditPage(app: App): Promise<HTMLElement[]> {
   let shown = (await load(from)).events;
   const list = h("div", { class: "field" });
   const draw = () => {
-    const rows = [...shown].reverse().map((e) => [...eventRow(e), h("details", {}, h("summary", {}, "Hash"), h("span", { class: "hash" }, e.hash))]);
+    const rows = [...shown].reverse().map((e) => [...eventRow(e), h("details", {}, h("summary", {}, "Record"), h("p", { class: "hash" }, e.target_id), h("p", { class: "hash" }, `Hash ${e.hash}`))]);
     list.replaceChildren(...[
       table("Audit events, newest first", ["No.", "Time", "Who", "What", "Detail", "Proof"], rows, true),
       from > 0 ? action("Show older events", async () => {
@@ -31,7 +31,7 @@ export async function auditPage(app: App): Promise<HTMLElement[]> {
   const verify = action("Verify the chain", async () => {
     const check = await api<ChainCheck>("GET", "audit-check");
     result.replaceChildren(check.valid
-      ? h("p", { class: "note clear" }, `The chain is intact. ${check.events} events were recomputed, and the newest one matches both recorded positions.`)
+      ? h("p", { class: "note clear" }, `The chain is intact. ${check.events} events were recomputed, and the newest one is where the database recorded it.`)
       : h("p", { class: "note stop" }, `The chain is broken at event ${check.firstBadSeq}. Something was changed or removed.`));
   }, "main");
   const save = action("Export as JSON", async () => {

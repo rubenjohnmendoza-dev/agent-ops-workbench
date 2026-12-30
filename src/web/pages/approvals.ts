@@ -62,6 +62,7 @@ function decision(app: App, proposal: CaseView["approvals"][number]): HTMLElemen
     const yes = decided === "approve";
     const title = h("h2", { tabindex: "-1" }, yes ? "Confirm the approval" : "Confirm the rejection");
     box.replaceChildren(title,
+      h("p", {}, `You are about to ${decided} this: `, h("strong", {}, `${FIX[proposal.resolution]}${proposal.amountCents ? ` ${money(proposal.amountCents)}` : ""}`), "."),
       h("p", {}, "This one-time token stands for your review. It works once, only for you, this proposal and this decision, until ", h("strong", {}, clock(expiresAt)), "."),
       h("p", { class: "token" }, token),
       field("Reason", reason, "Saved with the decision. The audit log keeps only its length."),
