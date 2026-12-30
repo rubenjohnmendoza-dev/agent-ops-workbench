@@ -15,7 +15,7 @@ const MAX_BODY = 8 * 1024;
 
 const HEADERS: Readonly<Record<string, string>> = {
   "Content-Security-Policy": [
-    "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "connect-src 'self'",
+    "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "font-src 'self'", "connect-src 'self'",
     "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
     // The browser itself refuses to turn a string into HTML or a script.
     "require-trusted-types-for 'script'", "trusted-types 'none'",
