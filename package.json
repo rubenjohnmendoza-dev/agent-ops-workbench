@@ -1,0 +1,40 @@
+{
+  "name": "agent-ops-workbench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An operations console where an agent proposes, a person approves, and every risk and step is on record",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "npm run build && tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "test": "npm run build && vitest run",
+    "test:browser": "playwright test",
+    "data": "node scripts/run.mjs scripts/make-data.ts",
+    "access-code:local": "node scripts/access-code.mjs local",
+    "access-code:production": "node scripts/access-code.mjs production",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:production": "wrangler d1 migrations apply DB --remote --env production",
+    "dev": "npm run build && wrangler dev --port 8790",
+    "deploy": "npm run build && wrangler deploy --env production",
+    "redteam": "node scripts/run.mjs scripts/redteam.ts",
+    "walkthrough": "node scripts/run.mjs scripts/walkthrough.ts",
+    "live-check": "node scripts/run.mjs scripts/live-check.ts",
+    "sabotage": "node scripts/sabotage.mjs",
+    "scan": "node scripts/scan.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "plans": 15,
+  "safeAsWritten": 0,
+  "repaired": 12,
+  "noSafePlan": [
+    "reship/carrier-4/warehouse-a",
+    "reship/carrier-4/warehouse-b",
+    "reship/carrier-4/warehouse-c"
+  ],
+  "falseBlocks": {
+    "definition": "Refused, although the steps as written would finish without harm if nothing went wrong",
+    "count": 3,
+    "of": 15
+  },
+  "contractMismatches": {
+    "shown": 7,
+    "contradicted": 3,
+    "saferThanDeclared": 4
+  }
+}

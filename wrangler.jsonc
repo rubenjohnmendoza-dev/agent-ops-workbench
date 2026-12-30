@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agent-ops-workbench",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-22",
+  // Every request goes through the Worker, so that static files get the security headers too.
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "single-page-application" },
+  "rules": [{ "type": "Text", "globs": ["**/*.csv"], "fallthrough": true }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+  // The top level is for local development. See env.production for the deployed Worker.
+  "d1_databases": [{ "binding": "DB", "database_name": "agent-ops-workbench", "database_id": "local", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "AUDIT_ANCHORS", "id": "local" }],
+  "durable_objects": { "bindings": [{ "name": "CODE_ATTEMPTS", "class_name": "AttemptCounter" }] },
+  "exports": { "AttemptCounter": { "type": "durable-object", "storage": "sqlite" } },
+  // Requests per minute for one address, in each Cloudflare location. Approximate.
+  "ratelimits": [{ "name": "API_LIMIT", "namespace_id": "730201", "simple": { "limit": 240, "period": 60 } }]
+}

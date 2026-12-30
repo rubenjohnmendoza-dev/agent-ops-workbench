@@ -1,0 +1,74 @@
+{
+ "projects": {
+  "gatekeeper-mcp": {
+   "url": "https://github.com/rubenjohnmendoza-dev/gatekeeper-mcp",
+   "commit": "3aa83af3025347e5b647730b142253a5f5a31027"
+  },
+  "exogenous-mcp": {
+   "url": "https://github.com/rubenjohnmendoza-dev/exogenous-mcp",
+   "commit": "eecd01421cf8da96179ad9a1bda06a12a62ac8d8"
+  }
+ },
+ "files": [
+  {
+   "file": "src/vendor/gatekeeper/audit.ts",
+   "project": "gatekeeper-mcp",
+   "from": "src/domain/audit.ts",
+   "sha256": "b9471d1a7066f435bfc36fdbf9af71f3abd4820f87695e0addd160b0d9a0f2b7"
+  },
+  {
+   "file": "src/vendor/gatekeeper/note.ts",
+   "project": "gatekeeper-mcp",
+   "from": "src/domain/note.ts",
+   "sha256": "a50ea269a5f8733a59f309d6c3a7243e8031ae9b539ea33ad9474034fd7604d5"
+  },
+  {
+   "file": "src/vendor/gatekeeper/access-gate.ts",
+   "project": "gatekeeper-mcp",
+   "from": "src/workers/auth/access-gate.ts",
+   "sha256": "d07dea1655d2684eece09bd42d8f25d89445e11e912f9fda28ab0628a0829c80"
+  },
+  {
+   "file": "src/vendor/gatekeeper/attempt-counter.ts",
+   "project": "gatekeeper-mcp",
+   "from": "src/workers/auth/attempt-counter.ts",
+   "sha256": "0ecda6d82ccd8b8028af17d6918cfd78037ef0cc76593b2d481acc0d4861d9ff"
+  },
+  {
+   "file": "src/vendor/gatekeeper/rate-limit.ts",
+   "project": "gatekeeper-mcp",
+   "from": "src/workers/shared/rate-limit.ts",
+   "sha256": "4d85622a1f208429d675e60f4dc8220e3c245c1854052423f7eba0d43ef641e9"
+  },
+  {
+   "file": "src/vendor/exogenous/model.ts",
+   "project": "exogenous-mcp",
+   "from": "src/plan/model.ts",
+   "sha256": "96196dd8bea43470f1a98474ca72a297c93264b46417f2191a575ad698a13a79"
+  },
+  {
+   "file": "src/vendor/exogenous/repair.ts",
+   "project": "exogenous-mcp",
+   "from": "src/plan/repair.ts",
+   "sha256": "1a5cc833689948b819cf25967ad1482d63782b2c47cd6c06ee6a0939e701d97b"
+  },
+  {
+   "file": "data/contracts.json",
+   "project": "exogenous-mcp",
+   "from": "data/contracts.json",
+   "sha256": "684b4b0567ffaef2fc202c812046d51524f741781c40bca6f920f0c7e5676c32"
+  },
+  {
+   "file": "data/mismatches.csv",
+   "project": "exogenous-mcp",
+   "from": "data/mismatches.csv",
+   "sha256": "98b5b1fa948043959cc25ffd1d1b9aba6125edf7217799bbbf9561c56985c3b6"
+  },
+  {
+   "file": "data/caps.json",
+   "project": "exogenous-mcp",
+   "from": "src/plan/caps.ts, applied to data/probe-raw.jsonl",
+   "sha256": "2344cf7eabbf6e2e8d17e9f15c4042741ad9f540f50457affdf2d2d0f662173e"
+  }
+ ]
+}

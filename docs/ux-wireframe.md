@@ -19,9 +19,9 @@ States: wrong code, too many attempts with the time to wait, demo closed.
 ## Cases
 
 ```
-Cases      [All] [New] [Open] [Waiting] [Approved] [Closed]
+Cases      [All] [New] [Open] [Waiting] [Approved] [Done]
 NW-1001  Two of six cartons crushed      Damaged   $480.00   New
-NW-1004  Sent with Quayside Express      Lost      $1,260.00 Waiting   2 warnings
+NW-1004  Lost on the way      Lost      $1,260.00 Waiting   2 warnings
 [Log a case]   operator and admin
 ```
 
@@ -40,7 +40,7 @@ PLAN    steps in order, safeguards, repairs
 HISTORY audit events of this case
 ```
 
-States: new (one button: Open case), open, waiting, approved (Run simulation), closed, needs a person. A viewer sees everything and no buttons.
+States: new (one button: Open case), open, waiting, approved (Run simulation), done, needs a person. A viewer sees everything and no buttons.
 
 ## Approval inbox
 

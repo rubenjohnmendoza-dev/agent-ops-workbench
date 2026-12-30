@@ -23,7 +23,7 @@ flowchart LR
   W -. "only with a key and<br/>under a daily budget" .-> M
 ```
 
-## From a case to a closed case
+## The life of a case
 
 ```mermaid
 stateDiagram-v2
@@ -32,7 +32,7 @@ stateDiagram-v2
   open --> pending: proposal sent
   pending --> open: rejected
   pending --> approved: approved with a one-time token
-  approved --> closed: simulated run finished
+  approved --> done: simulated run finished
   approved --> open: a step was refused and everything was undone
   approved --> needs_person: nobody can tell if a step happened
 ```

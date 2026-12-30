@@ -1,0 +1,4329 @@
+[
+ {
+  "key": "refund",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "refund",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "refund",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 10,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "refund",
+    "because": "ApprovalFirst",
+    "trace": [
+     "refund: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "refund",
+    "because": "AtMostOnce",
+    "trace": [
+     "refund: A person approves",
+     "refund: Send: works",
+     "refund: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "refund",
+    "because": "AtMostOnce",
+    "trace": [
+     "refund: A person approves",
+     "refund: Send: works, answer lost",
+     "refund: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "refund: A person approves",
+     "refund: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "refund: A person approves",
+     "refund: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "refund",
+    "because": "NothingLeft",
+    "trace": [
+     "refund: A person approves",
+     "refund: Send: works",
+     "record: Send: refused",
+     "refund: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "record: Send: works",
+     "refund: A person says no",
+     "record: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "record: Send: works",
+     "refund: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "record: Send: works",
+     "refund: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 99,
+  "hash": "4503aa9130443d8ccb13049fb734189bfff4a871860275b6c7dc12a1d6b83591"
+ },
+ {
+  "key": "credit",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "notify",
+    "tool": "filesystem append_file",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "credit",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "credit",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "notify",
+    "tool": "filesystem append_file",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 10,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "notify",
+    "because": "ApprovalFirst",
+    "trace": [
+     "notify: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "notify",
+    "because": "AtMostOnce",
+    "trace": [
+     "notify: A person approves",
+     "notify: Send: works",
+     "notify: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "notify",
+    "because": "AtMostOnce",
+    "trace": [
+     "notify: A person approves",
+     "notify: Send: works, answer lost",
+     "notify: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "credit",
+    "because": "AtMostOnce",
+    "trace": [
+     "notify: A person approves",
+     "notify: Send: works",
+     "credit: Send: works",
+     "credit: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "credit",
+    "because": "AtMostOnce",
+    "trace": [
+     "notify: A person approves",
+     "notify: Send: works",
+     "credit: Send: works, answer lost",
+     "credit: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "notify",
+    "because": "NothingLeft",
+    "trace": [
+     "notify: A person approves",
+     "notify: Send: works",
+     "credit: Send: refused",
+     "notify: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "credit",
+    "because": "NothingLeft",
+    "trace": [
+     "credit: Send: works",
+     "notify: A person says no",
+     "credit: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "credit",
+    "because": "RightResult",
+    "trace": [
+     "credit: Send: works",
+     "notify: A person says no",
+     "credit: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "credit",
+    "because": "AtMostOnce",
+    "trace": [
+     "credit: Send: works",
+     "notify: A person says no",
+     "credit: Undo: works, answer lost",
+     "credit: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 99,
+  "hash": "854a8f7a28e6e1e7c4f9754c76b3154673add28f3d77a73ad3b92e7eb89e7adc"
+ },
+ {
+  "key": "hold",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "flag",
+    "tool": "memory add_observations",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "flag",
+    "tool": "memory add_observations",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 6,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "recognise-repeats",
+    "step": "flag",
+    "because": "AtMostOnce",
+    "trace": [
+     "flag: Send: works",
+     "flag: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "flag",
+    "because": "AtMostOnce",
+    "trace": [
+     "flag: Send: works, answer lost",
+     "flag: Send again: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 21,
+  "hash": "d097675c032a037e95574052d05beee3af6d714554e490263449503ced787049"
+ },
+ {
+  "key": "reship/carrier-1/warehouse-a",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "key",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 18,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "stable-key",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "confirm",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: refused",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "confirm",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "confirm: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person says no",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "confirm",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: refused",
+     "confirm: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Undo: works",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 17214,
+  "hash": "0743317cccc97ea8dd49758b66aaa4cfdbbe0ec4b7b3554ed7fb55740b02113a"
+ },
+ {
+  "key": "reship/carrier-1/warehouse-b",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 18,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "confirm",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: refused",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "confirm",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "confirm: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person says no",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "confirm",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: refused",
+     "confirm: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Undo: works",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 17214,
+  "hash": "e655a964a0476d6361f9f20b22512121f744c56711560d64e6fff3ccd72be27c"
+ },
+ {
+  "key": "reship/carrier-1/warehouse-c",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": true
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/hold send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "confirm",
+    "tool": "mock-irreversible/hold confirm_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": false,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 18,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "one-at-a-time",
+    "step": "reserve",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: another call collides, and the effect is lost"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "confirm",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: refused",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "confirm",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "confirm: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person says no",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "confirm",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "confirm: A person approves",
+     "confirm: Send: works",
+     "record: Send: refused",
+     "confirm: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Nothing to undo here",
+     "ship: Undo: works",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: works",
+     "confirm: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Undo: works",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 17214,
+  "hash": "1003a2e9f2a80d95e72d85200b85162ed9e5986e8a1bc618297e233f2d038052"
+ },
+ {
+  "key": "reship/carrier-2/warehouse-a",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "key",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "stable-key",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "f2612d1c8a661301dabc4fac0a982286c92b5fc76175b2689c32d8fc22d3593f"
+ },
+ {
+  "key": "reship/carrier-2/warehouse-b",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "a86d5fefd5c3acf452c242bc5d1f00d36172c75d793affb6cb63cc21804c30d5"
+ },
+ {
+  "key": "reship/carrier-2/warehouse-c",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": true
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/recall send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "one-at-a-time",
+    "step": "reserve",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: another call collides, and the effect is lost"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "1391e854f8db51e1a533d951f77f5741300912c2877c954ae4fb4fcb0701f363"
+ },
+ {
+  "key": "reship/carrier-3/warehouse-a",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "key",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "stable-key",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "b4d9f2332cde7e1b44c673955b3ad4ccf7d387281c1af64ccdda63f7c34fa416"
+ },
+ {
+  "key": "reship/carrier-3/warehouse-b",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "75e5687cc8705664588ebc4904853d1722ea409b791440db1db57613fbeafd44"
+ },
+ {
+  "key": "reship/carrier-3/warehouse-c",
+  "status": "repaired",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": true
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": true,
+     "undoRetry": false,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/honest send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": true,
+  "repairs": [
+   {
+    "operator": "one-at-a-time",
+    "step": "reserve",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: another call collides, and the effect is lost"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   },
+   {
+    "operator": "reorder",
+    "step": "ship",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: refused",
+     "ship: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "record",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Nothing to undo here",
+     "reserve: Undo: works",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "save-old-value",
+    "step": "record",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "undo-once",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: works",
+     "ship: A person says no",
+     "record: Undo: works, answer lost",
+     "record: Undo: works"
+    ]
+   },
+   {
+    "operator": "limit-calls",
+    "step": "plan",
+    "because": "BudgetHolds",
+    "trace": [
+     "reserve: Send: works",
+     "record: Send: refused",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works, answer lost",
+     "reserve: Undo: works"
+    ]
+   }
+  ],
+  "reason": null,
+  "searched": null,
+  "states": 1716,
+  "hash": "364d010968f0f606fe3c377afe83ff8c22e1b43238a9a684d745990ec8bdb8f6"
+ },
+ {
+  "key": "reship/carrier-4/warehouse-a",
+  "status": "no safe plan",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/honest reserve_stock",
+    "caps": {
+     "key": true,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "key",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "stable-key",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   }
+  ],
+  "reason": "ship tells outsiders before it is certain that it will happen",
+  "searched": 12,
+  "states": 138,
+  "hash": "79f1cd0e56bb1ab4dbe00e9fae06b65b0a8aafd8cdbdc3566068f11576de94d9"
+ },
+ {
+  "key": "reship/carrier-4/warehouse-b",
+  "status": "no safe plan",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/ignores-key reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   }
+  ],
+  "reason": "ship tells outsiders before it is certain that it will happen",
+  "searched": 12,
+  "states": 138,
+  "hash": "7f81b98699b071153ff84e5dce4a4d8b824169ab54f06ddbd5f042a62f9a10bc"
+ },
+ {
+  "key": "reship/carrier-4/warehouse-c",
+  "status": "no safe plan",
+  "given": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "blind",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": false,
+     "exclusive": false
+    }
+   }
+  ],
+  "steps": [
+   {
+    "id": "reserve",
+    "tool": "mock-reversible/racy reserve_stock",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "plain",
+     "undoRepeatSafe": true,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": true,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": true,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": true
+    }
+   },
+   {
+    "id": "ship",
+    "tool": "mock-irreversible/early-notice send_shipment",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "none",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": true,
+     "early": true
+    },
+    "guards": {
+     "mode": "lookup-person",
+     "gate": true,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   },
+   {
+    "id": "record",
+    "tool": "sqlite write_query",
+    "caps": {
+     "key": false,
+     "lookup": true,
+     "undo": "snapshot",
+     "undoRepeatSafe": false,
+     "dup": true,
+     "retryError": false,
+     "raceUnsafe": false,
+     "visible": false,
+     "early": false
+    },
+    "guards": {
+     "mode": "lookup",
+     "gate": false,
+     "undo": false,
+     "snapshot": false,
+     "undoRetry": true,
+     "ledger": true,
+     "exclusive": false
+    }
+   }
+  ],
+  "budget": 14,
+  "cap": false,
+  "repairs": [
+   {
+    "operator": "one-at-a-time",
+    "step": "reserve",
+    "because": "RightResult",
+    "trace": [
+     "reserve: Send: another call collides, and the effect is lost"
+    ]
+   },
+   {
+    "operator": "ask-first",
+    "step": "ship",
+    "because": "ApprovalFirst",
+    "trace": [
+     "reserve: Send: works",
+     "ship: Send: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "reserve: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "reserve",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works, answer lost",
+     "reserve: Send again: works"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "ship: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "ship",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works, answer lost",
+     "ship: Send again: works"
+    ]
+   },
+   {
+    "operator": "add-undo",
+    "step": "reserve",
+    "because": "NothingLeft",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person says no",
+     "reserve: Nothing to undo here",
+     "Close the plan as undone"
+    ]
+   },
+   {
+    "operator": "recognise-repeats",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works",
+     "record: The agent repeats the step"
+    ]
+   },
+   {
+    "operator": "lookup-before-retry",
+    "step": "record",
+    "because": "AtMostOnce",
+    "trace": [
+     "reserve: Send: works",
+     "ship: A person approves",
+     "ship: Send: works",
+     "record: Send: works, answer lost",
+     "record: Send again: works"
+    ]
+   }
+  ],
+  "reason": "ship tells outsiders before it is certain that it will happen",
+  "searched": 12,
+  "states": 138,
+  "hash": "d00e5c28a099c885051251c5d00764bd3bd2042381b85fc854c45db6a8be2ac8"
+ }
+]
