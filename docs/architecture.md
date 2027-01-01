@@ -84,7 +84,7 @@ The Exogenous checker looks for a way in which the steps go wrong, and repairs t
 
 | Decision | Reason | Cost |
 |---|---|---|
-| One Worker, not two as in Gatekeeper | There is no token server here, so there is nothing to separate. The Workbench was also scoped as a demo on Cloudflare's free tier, so a second Worker with its own auth server was out of scope. Calling Gatekeeper as a separate service is a possible later split, and is not built | A flaw in the API is closer to the session code |
+| One Worker, not two as in Gatekeeper | There is no token server here, so there is nothing to separate. The Workbench was also scoped as a demo on Cloudflare's free tier, so a second Worker with its own auth server was out of scope. Calling Gatekeeper as a separate service is a possible later split, and is [not built](https://github.com/rubenjohnmendoza-dev/fde-engagement/blob/main/docs/solution-brief.md#architecture) | A flaw in the API is closer to the session code |
 | Sessions in D1, not KV | Signing out must work at once. KV can take a minute | One more query for each request |
 | No web framework | The app is small. No runtime dependencies in the browser means less to trust | More code for each screen |
 | The what-if panel runs in the browser | It has no API, so it can't change a record, whatever goes wrong in it | It uses the plans as they were at the last deployment |
